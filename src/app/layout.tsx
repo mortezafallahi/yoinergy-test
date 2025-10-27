@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "./ClientLayout";
-
-const inter = Inter({ subsets: ["latin"] });
+import { fontPrimary } from "@/config/fonts";
 
 export const metadata: Metadata = {
   title: "Yoinergy - انرژی خورشیدی برای آینده‌ای روشن",
@@ -16,8 +14,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fa" dir="rtl">
-      <body className={inter.className}>
+    <html
+      suppressHydrationWarning
+      lang="fa"
+      dir="rtl"
+      className={fontPrimary.className}
+    >
+      <body suppressHydrationWarning={true}>
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
