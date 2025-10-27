@@ -1,98 +1,124 @@
-// src/components/layout/Header.tsx
 "use client";
 
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { useScroll } from "@/hooks/useScroll";
-import { navLinks } from "@/constants";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
-import MobileNav from "./MobileNav";
-import { useAppStore } from "@/store/app-store";
+import { Button } from "@/components/ui/button";
+import React from "react";
+import { cn } from "@/lib/utils";
 
-const Header = () => {
-  const scrolled = useScroll(50);
-  const { isMenuOpen, toggleMenu } = useAppStore();
+// لینک‌های منو — با متن فارسی
+const NAV_LINKS = [
+  { name: "خانه", href: "/" },
+  { name: "درباره ما", href: "/about" },
+  { name: "نمونه کارها", href: "/work" },
+  { name: "تماس", href: "/contact" },
+];
+
+export const Header = () => {
+  const [menuState, setMenuState] = React.useState(false);
+  const [isScrolled, setIsScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
-    <>
-      <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, delay: 3.5, ease: "easeOut" }} // delay برای نمایش بعد از preloader
-        className={cn(
-          "fixed top-0 left-0 w-full z-50 transition-all duration-300",
-          scrolled
-            ? "h-16 bg-white/80 shadow-md backdrop-blur-sm"
-            : "h-20 bg-transparent"
-        )}
+    <header>
+      <nav
+        data-state={menuState && "active"}
+        className="fixed z-20 w-full px-2"
       >
-        <div className="container mx-auto flex h-full items-center justify-between px-4">
-          {/* Logo */}
-          <Link href="/" className="text-2xl font-bold text-[#0D2F36]">
-            YOINERGY
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-x-6 md:flex">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-gray-600 transition-colors hover:text-[#0D2F36]"
-              >
-                {link.label}
+        <div
+          className={cn(
+            "mx-auto mt-2 max-w-6xl px-6 transition-all duration-300 lg:px-12",
+            isScrolled &&
+              "bg-white/50 max-w-4xl rounded-2xl border backdrop-blur-lg lg:px-5"
+          )}
+        >
+          <div className="relative flex flex-wrap items-center justify-between gap-6 py-3 lg:gap-0 lg:py-4">
+            {/* Logo + Mobile Toggle */}
+            <div className="flex w-full justify-between lg:w-auto">
+              <Link href="/" aria-label="home" className="flex items-center">
+                {/* لوگوی متنی YOINERGY — استایل دقیق LUME */}
+                <span className="text-xl font-black tracking-tight">
+                  YOINERGY
+                </span>
               </Link>
-            ))}
-          </nav>
 
-          {/* CTA Button & Mobile Menu Toggle */}
-          <div className="flex items-center gap-x-4">
-            <Button className="hidden rounded-full sm:flex" variant="default">
-              دریافت مشاوره
-            </Button>
+              <button
+                onClick={() => setMenuState(!menuState)}
+                aria-label={menuState ? "بستن منو" : "باز کردن منو"}
+                className="relative z-20 -m-2.5 -mr-4 block cursor-pointer p-2.5 lg:hidden"
+              >
+                <Menu className="in-data-[state=active]:rotate-180 in-data-[state=active]:scale-0 in-data-[state=active]:opacity-0 m-auto size-6 duration-200" />
+                <X className="in-data-[state=active]:rotate-0 in-data-[state=active]:scale-100 in-data-[state=active]:opacity-100 absolute inset-0 m-auto size-6 -rotate-180 scale-0 opacity-0 duration-200" />
+              </button>
+            </div>
 
-            <button onClick={toggleMenu} className="z-50 md:hidden">
-              <AnimatePresence mode="wait" initial={false}>
-                {isMenuOpen ? (
-                  <motion.div
-                    key="x"
-                    initial={{ rotate: -90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: 90, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <X className="h-6 w-6 text-white" />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="menu"
-                    initial={{ rotate: 90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: -90, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <Menu
-                      className={cn(
-                        "h-6 w-6",
-                        scrolled ? "text-gray-800" : "text-gray-800" // در آینده میتونیم رنگش رو برای حالت شفاف تغییر بدیم
-                      )}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </button>
+            {/* Desktop Nav — در مرکز */}
+            <div className="absolute inset-0 m-auto hidden size-fit lg:block">
+              <ul className="flex gap-8 text-sm">
+                {NAV_LINKS.map((item, index) => (
+                  <li key={index}>
+                    <Link
+                      href={item.href}
+                      className="hover:text-gray-600 block duration-150"
+                    >
+                      <span>{item.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Mobile Menu + CTA Buttons */}
+            <div className="bg-white in-data-[state=active]:block lg:in-data-[state=active]:flex mb-6 hidden w-full flex-wrap items-center justify-end space-y-8 rounded-3xl border p-6 shadow-2xl shadow-zinc-300/20 md:flex-nowrap lg:m-0 lg:flex lg:w-fit lg:gap-6 lg:space-y-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:shadow-none dark:shadow-none dark:lg:bg-transparent">
+              {/* Mobile Nav */}
+              <div className="lg:hidden">
+                <ul className="space-y-6 text-base">
+                  {NAV_LINKS.map((item, index) => (
+                    <li key={index}>
+                      <Link
+                        href={item.href}
+                        className="text-gray-500 hover:text-gray-700 block duration-150"
+                      >
+                        <span>{item.name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* CTA Buttons — دقیقاً مثل LUME */}
+              <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit">
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className={cn(isScrolled && "lg:hidden")}
+                >
+                  <Link href="/full-version">
+                    <span>نسخه کامل</span>
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  size="sm"
+                  className={cn(isScrolled ? "lg:inline-flex" : "hidden")}
+                >
+                  <Link href="/full-version">
+                    <span>عضویت در لیست انتظار</span>
+                  </Link>
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
-      </motion.header>
-
-      {/* Mobile Navigation Component */}
-      <AnimatePresence mode="wait">
-        {isMenuOpen && <MobileNav />}
-      </AnimatePresence>
-    </>
+      </nav>
+    </header>
   );
 };
-
-export default Header;

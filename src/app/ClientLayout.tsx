@@ -5,9 +5,9 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
 import Preloader from "@/components/layout/Preloader";
-import SmoothScroller from "@/components/layout/SmoothScroller"; // <-- ایمپورت کن
+import SmoothScroller from "@/components/layout/SmoothScroller";
 import { Providers } from "./providers";
-import Header from "@/components/layout/Header";
+import { Header } from "@/components/layout/Header";
 
 export default function ClientLayout({
   children,
